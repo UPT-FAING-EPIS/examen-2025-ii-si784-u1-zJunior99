@@ -1,0 +1,35 @@
+name: Deploy to Cloud
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v2
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v1
+        with:
+          dotnet-version: '6.0.x'
+
+      - name: Restore dependencies
+        run: dotnet restore backend/ApuestasDeportivasApp.sln
+
+      - name: Build
+        run: dotnet build backend/ApuestasDeportivasApp.sln --configuration Release
+
+      - name: Publish
+        run: dotnet publish backend/ApuestasDeportivasApp.sln --configuration Release --output ./backend/publish
+
+      - name: Deploy to Cloud
+        env:
+          CLOUD_PROVIDER_API_KEY: ${{ secrets.CLOUD_PROVIDER_API_KEY }}
+        run: |
+          # Aquí se incluirían los comandos para desplegar la aplicación en la nube
+          echo "Desplegando la aplicación en la nube..."

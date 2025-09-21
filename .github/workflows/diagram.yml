@@ -1,0 +1,35 @@
+name: Generar diagrama de clases
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  diagram:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v3
+
+      - name: Instalar PlantUML y Java
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y default-jre graphviz
+          wget https://github.com/plantuml/plantuml/releases/download/v1.2024.4/plantuml-1.2024.4.jar -O plantuml.jar
+
+      - name: Generar diagrama de clases
+        run: |
+          mkdir -p diagrams
+          find backend/Models -name "*.cs" > diagrams/classes.list
+          # Aquí deberías tener un archivo .puml generado a partir de tus clases C#
+          # Ejemplo: dotnet tool install --global PlantUmlClassDiagramGenerator
+          # PlantUmlClassDiagramGenerator backend/Models diagrams/classes.puml
+          # Para este ejemplo, asumimos que ya tienes diagrams/classes.puml
+          java -jar plantuml.jar diagrams/classes.puml -o diagrams/
+
+      - name: Publicar diagrama como artefacto
+        uses: actions/upload-artifact@v3
+        with:
+          name: class-diagram
+          path: diagrams/

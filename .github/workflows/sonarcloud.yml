@@ -1,0 +1,49 @@
+name: SonarCloud Scan
+
+on:
+  pull_request:
+    branches:
+      - main
+  push:
+    branches:
+      - main
+
+jobs:
+  sonarcloud:
+    name: SonarCloud
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v3
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v3
+        with:
+          dotnet-version: '6.0.x'
+
+      - name: Restore dependencies
+        run: dotnet restore backend/ApuestasDeportivasApp.sln
+
+      - name: Build
+        run: dotnet build backend/ApuestasDeportivasApp.sln --configuration Release
+
+      - name: SonarCloud Scan
+        uses: SonarSource/sonarcloud-github-action@v2
+        with:
+          projectBaseDir: backend
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+          SONAR_PROJECT_KEY: ${{ secrets.SONAR_PROJECT_KEY }}
+          SONAR_ORGANIZATION: ${{ secrets.SONAR_ORGANIZATION }}
+
+      - name: Generar reporte en Markdown
+        run: |
+          echo "# Reporte SonarCloud" > sonarcloud-report.md
+          echo "## Estado del análisis" >> sonarcloud-report.md
+          echo "Verifica en SonarCloud que el proyecto tenga 0 bugs y 0 vulnerabilidades." >> sonarcloud-report.md
+
+      - name: Publicar reporte en GitHub
+        uses: actions/upload-artifact@v3
+        with:
+          name: sonarcloud-report
+          path: sonarcloud-report.md

@@ -1,0 +1,34 @@
+name: Semgrep Scan
+
+on:
+  pull_request:
+    branches:
+      - main
+  push:
+    branches:
+      - main
+
+jobs:
+  semgrep:
+    name: Semgrep
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v3
+
+      - name: Run Semgrep scan
+        uses: returntocorp/semgrep-action@v1
+        with:
+          config: auto
+
+      - name: Generar reporte en Markdown
+        run: |
+          echo "# Reporte Semgrep" > semgrep-report.md
+          echo "## Estado del análisis" >> semgrep-report.md
+          echo "Verifica en Semgrep que el proyecto tenga 0 bugs y 0 vulnerabilidades." >> semgrep-report.md
+
+      - name: Publicar reporte en GitHub
+        uses: actions/upload-artifact@v3
+        with:
+          name: semgrep-report
+          path: semgrep-report.md

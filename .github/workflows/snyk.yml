@@ -1,0 +1,37 @@
+name: Snyk Scan
+
+on:
+  pull_request:
+    branches:
+      - main
+  push:
+    branches:
+      - main
+
+jobs:
+  snyk:
+    name: Snyk
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v3
+
+      - name: Run Snyk to check for vulnerabilities
+        uses: snyk/actions/dotnet@v2
+        env:
+          SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
+        with:
+          command: test
+          args: backend/ApuestasDeportivasApp.sln
+
+      - name: Generar reporte en Markdown
+        run: |
+          echo "# Reporte Snyk" > snyk-report.md
+          echo "## Estado del análisis" >> snyk-report.md
+          echo "Verifica en Snyk que el proyecto tenga 0 bugs y 0 vulnerabilidades." >> snyk-report.md
+
+      - name: Publicar reporte en GitHub
+        uses: actions/upload-artifact@v3
+        with:
+          name: snyk-report
+          path: snyk-report.md
